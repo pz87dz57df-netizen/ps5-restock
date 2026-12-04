@@ -1,4 +1,4 @@
-// PS5 Pro 2TB (UK) restock checker: checks every INTERVAL seconds for RUN_MINUTES using a real browser.
+// PS5 (Pro, Standard, Digital) UK restock checker: checks every INTERVAL seconds for RUN_MINUTES using a real browser.
 const { chromium } = require('playwright');
 
 const TOPIC = process.env.NTFY_TOPIC || 'change-me';
@@ -6,7 +6,11 @@ const INTERVAL = +(process.env.INTERVAL || 60) * 1000;
 const RUN_MINUTES = +(process.env.RUN_MINUTES || 0); // 0 = single check
 
 const SHOPS = [
-  ['PlayStation Direct', 'https://direct.playstation.com/en-gb/buy-consoles/playstation5-pro-console',
+  ['PS5 Pro (PlayStation Direct)', 'https://direct.playstation.com/en-gb/buy-consoles/playstation5-pro-console',
+    /out of stock|currently unavailable|sold out/, /add to (basket|cart)/],
+  ['PS5 Standard (PlayStation Direct)', 'https://direct.playstation.com/en-gb/buy-consoles/playstation5-console',
+    /out of stock|currently unavailable|sold out/, /add to (basket|cart)/],
+  ['PS5 Digital (PlayStation Direct)', 'https://direct.playstation.com/en-gb/buy-consoles/playstation5-digital-edition-console',
     /out of stock|currently unavailable|sold out/, /add to (basket|cart)/],
   ['Argos', 'https://www.argos.co.uk/search/ps5-pro/', /out of stock|not available/, /add to trolley/],
   ['Currys', 'https://www.currys.co.uk/search?q=ps5%20pro', /out of stock|sold out/, /add to basket/],
@@ -40,7 +44,7 @@ async function checkAll(ctx) {
       const text = (await page.innerText('body')).toLowerCase();
       const inStock = inRe.test(text) && !outRe.test(text);
       console.log(`${t} ${name}: ${inStock ? 'IN STOCK' : 'out of stock'}`);
-      if (inStock && !wasInStock[name]) await notify('PS5 Pro restock!', `${name} may have PS5 Pro 2TB in stock - tap to open`, url);
+      if (inStock && !wasInStock[name]) await notify('PS5 restock!', `${name} may be in stock - tap to open`, url);
       wasInStock[name] = inStock;
     } catch (e) {
       console.log(`${t} ${name}: fetch failed (${e.message.split('\n')[0]})`);
